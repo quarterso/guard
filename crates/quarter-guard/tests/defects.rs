@@ -138,7 +138,10 @@ fn defect_2_json_match_is_byte_for_byte() {
 //   note text: "not scanned: not UTF-8", carrying the file's display path
 //   surfaced on stderr with the existing `quarter-guard:` problem prefix (the only
 //   problem channel the tool has today), for every output format
-//   exit code: 2 (the tool's existing "could not complete the scan" code)
+//   exit code: 1 (the tool's "something to look at" code). An unscanned file is not a
+//   misuse of the tool, so it must NOT raise exit 2: exit 2 is "refused or could not run"
+//   and is reserved for a bad path, bad config or bad flags. Raising it for one stray
+//   Latin-1 file would turn an otherwise healthy CI run into a fake crash.
 
 #[test]
 fn defect_3_non_utf8_is_noted_not_skipped() {
@@ -158,8 +161,64 @@ fn defect_3_non_utf8_is_noted_not_skipped() {
             "{format}: the note must name the file, got {err:?}"
         );
         assert_eq!(
-            code, 2,
-            "{format}: a file that cannot be decoded must exit 2, not be silently skipped"
+            code, 1,
+            "{format}: an unscanned file is something to look at (exit 1), not a misuse (exit 2)"
         );
     }
+}
+
+// An unscanned file ALONE still produces a clean, empty report on stdout: the note lives on
+// stderr only, so the JSON report is an empty array and the run exits 1.
+#[test]
+fn defect_3_unscanned_alone_has_empty_report() {
+    let (code, out, err) = run(&["check", "fixtures/guard-defects/nonutf8", "--format", "json"]);
+    assert_eq!(code, 1, "an unscanned file alone exits 1, got stderr {err:?}");
+    assert!(
+        err.contains("not scanned: not UTF-8"),
+        "the note must still be on stderr, got {err:?}"
+    );
+    let parsed: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(
+        parsed.as_array().unwrap().len(),
+        0,
+        "the report must show no findings, got {out:?}"
+    );
+}
+
+// Findings AND an unscanned file in the same run: the exit code stays 1, the findings are on
+// stdout and the note is on stderr. The unscanned file neither hides the findings nor escalates
+// the exit code.
+#[test]
+fn defect_3_findings_and_unscanned_both_surface() {
+    let cafe = "fixtures/guard-defects/mojibake/cafe_total.py";
+    let (code, out, err) = run(&[
+        "check",
+        cafe,
+        "fixtures/guard-defects/nonutf8",
+        "--format",
+        "json",
+    ]);
+    assert_eq!(code, 1, "findings plus an unscanned file still exit 1, got stderr {err:?}");
+    assert!(
+        err.contains("not scanned: not UTF-8") && err.contains("latin1_amount.py"),
+        "the note must still be on stderr, got {err:?}"
+    );
+    let parsed: Value = serde_json::from_str(&out).unwrap();
+    assert!(
+        parsed.as_array().unwrap().iter().any(|f| f["path"] == cafe),
+        "the café finding must still appear on stdout, got {out:?}"
+    );
+}
+
+// Exit 2 stays for real misuse only: a path that does not exist (like a bad config or bad flags)
+// still fails the run outright, so the unscanned-file path above cannot be confused with it.
+#[test]
+fn defect_3_bad_path_still_exits_2() {
+    let (code, _out, err) = run(&[
+        "check",
+        "fixtures/guard-defects/does-not-exist",
+        "--format",
+        "json",
+    ]);
+    assert_eq!(code, 2, "a missing path is misuse and must exit 2, got stderr {err:?}");
 }

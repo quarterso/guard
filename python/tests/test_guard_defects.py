@@ -85,14 +85,34 @@ class Defects(unittest.TestCase):
 
     # ---- Defect 3: a non-UTF-8 source file must be noted, not silently skipped. ----
     # Chosen convention (reported to Quarter): note "not scanned: not UTF-8" naming the file,
-    # surfaced on stderr with the existing `quarter-guard:` prefix for every format, exit code 2.
+    # surfaced on stderr with the existing `quarter-guard:` prefix for every format, exit code 1.
+    # Exit 1 is "something to look at"; exit 2 ("refused or could not run") stays for real misuse
+    # only (bad path, bad config, bad flags), so one stray Latin-1 file does not fake a CI crash.
 
     def test_3_non_utf8_is_noted_not_skipped(self):
         for fmt in ("text", "json", "sarif"):
             code, _out, err = self.guard(f"{DEFECTS}/nonutf8", "--format", fmt)
             self.assertIn("not scanned: not UTF-8", err, f"{fmt}: {err!r}")
             self.assertIn("latin1_amount.py", err, f"{fmt}: {err!r}")
-            self.assertEqual(code, 2, f"{fmt}: {err!r}")
+            self.assertEqual(code, 1, f"{fmt}: {err!r}")
+
+    def test_3_unscanned_alone_has_empty_report(self):
+        code, out, err = self.guard(f"{DEFECTS}/nonutf8", "--format", "json")
+        self.assertEqual(code, 1, err)
+        self.assertIn("not scanned: not UTF-8", err, err)
+        self.assertEqual(json.loads(out), [])
+
+    def test_3_findings_and_unscanned_both_surface(self):
+        cafe = f"{DEFECTS}/mojibake/cafe_total.py"
+        code, out, err = self.guard(cafe, f"{DEFECTS}/nonutf8", "--format", "json")
+        self.assertEqual(code, 1, err)
+        self.assertIn("not scanned: not UTF-8", err, err)
+        self.assertIn("latin1_amount.py", err, err)
+        self.assertTrue([f for f in json.loads(out) if f["path"] == cafe], out)
+
+    def test_3_bad_path_still_exits_2(self):
+        code, _out, err = self.guard(f"{DEFECTS}/does-not-exist", "--format", "json")
+        self.assertEqual(code, 2, err)
 
 
 if __name__ == "__main__":
