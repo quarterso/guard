@@ -1,0 +1,4 @@
+# Quarter Guard settings for this folder: an extra amount name, a path left out, a rule turned off.
+amount_names = ["premium"]
+exclude = ["vendor/**"]
+disable = ["C5"]

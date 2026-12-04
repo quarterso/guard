@@ -1,0 +1,497 @@
+{
+  "_about": "Quarter Guard: every finding `quarter guard check .` must report when run in fixtures/guard, worked out by hand from the F4 spec and the rules note (memory strategy/f4-guard-rules-2026-12-04.md). Paths are relative to fixtures/guard with / separators; line and column count from 1, columns in characters. A good_* file has no finding. Sorted by path, line, column, rule.",
+  "findings": [
+    {
+      "rule": "C0",
+      "path": "javascript/C0/bad_1.js",
+      "line": 2,
+      "column": 3
+    },
+    {
+      "rule": "C2",
+      "path": "javascript/C0/bad_1.js",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C1",
+      "path": "javascript/C0/bad_2.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C0",
+      "path": "javascript/C0/bad_2.js",
+      "line": 2,
+      "column": 34
+    },
+    {
+      "rule": "C0",
+      "path": "javascript/C0/bad_3.js",
+      "line": 2,
+      "column": 3
+    },
+    {
+      "rule": "C2",
+      "path": "javascript/C0/bad_3.js",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C1",
+      "path": "javascript/C1/bad_1.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C1",
+      "path": "javascript/C1/bad_2.js",
+      "line": 3,
+      "column": 20
+    },
+    {
+      "rule": "C1",
+      "path": "javascript/C1/bad_3.js",
+      "line": 2,
+      "column": 30
+    },
+    {
+      "rule": "C2",
+      "path": "javascript/C2/bad_1.js",
+      "line": 2,
+      "column": 15
+    },
+    {
+      "rule": "C2",
+      "path": "javascript/C2/bad_2.js",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C2",
+      "path": "javascript/C2/bad_3.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C3",
+      "path": "javascript/C3/bad_1.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C3",
+      "path": "javascript/C3/bad_2.js",
+      "line": 2,
+      "column": 23
+    },
+    {
+      "rule": "C3",
+      "path": "javascript/C3/bad_3.js",
+      "line": 2,
+      "column": 25
+    },
+    {
+      "rule": "C4",
+      "path": "javascript/C4/bad_1.js",
+      "line": 5,
+      "column": 3
+    },
+    {
+      "rule": "C4",
+      "path": "javascript/C4/bad_2.js",
+      "line": 4,
+      "column": 10
+    },
+    {
+      "rule": "C4",
+      "path": "javascript/C4/bad_3.js",
+      "line": 5,
+      "column": 3
+    },
+    {
+      "rule": "C5",
+      "path": "javascript/C5/bad_1.js",
+      "line": 2,
+      "column": 15
+    },
+    {
+      "rule": "C5",
+      "path": "javascript/C5/bad_2.js",
+      "line": 3,
+      "column": 13
+    },
+    {
+      "rule": "C5",
+      "path": "javascript/C5/bad_3.js",
+      "line": 1,
+      "column": 36
+    },
+    {
+      "rule": "C6",
+      "path": "javascript/C6/bad_1.js",
+      "line": 3,
+      "column": 65
+    },
+    {
+      "rule": "C6",
+      "path": "javascript/C6/bad_2.js",
+      "line": 1,
+      "column": 23
+    },
+    {
+      "rule": "C6",
+      "path": "javascript/C6/bad_3.js",
+      "line": 1,
+      "column": 23
+    },
+    {
+      "rule": "C7",
+      "path": "javascript/C7/bad_1.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C7",
+      "path": "javascript/C7/bad_2.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C7",
+      "path": "javascript/C7/bad_3.js",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C0",
+      "path": "python/C0/bad_1.py",
+      "line": 2,
+      "column": 5
+    },
+    {
+      "rule": "C2",
+      "path": "python/C0/bad_1.py",
+      "line": 3,
+      "column": 12
+    },
+    {
+      "rule": "C1",
+      "path": "python/C0/bad_2.py",
+      "line": 2,
+      "column": 13
+    },
+    {
+      "rule": "C0",
+      "path": "python/C0/bad_2.py",
+      "line": 2,
+      "column": 25
+    },
+    {
+      "rule": "C0",
+      "path": "python/C0/bad_3.py",
+      "line": 2,
+      "column": 5
+    },
+    {
+      "rule": "C2",
+      "path": "python/C0/bad_3.py",
+      "line": 3,
+      "column": 12
+    },
+    {
+      "rule": "C1",
+      "path": "python/C1/bad_1.py",
+      "line": 2,
+      "column": 13
+    },
+    {
+      "rule": "C1",
+      "path": "python/C1/bad_2.py",
+      "line": 3,
+      "column": 25
+    },
+    {
+      "rule": "C1",
+      "path": "python/C1/bad_3.py",
+      "line": 2,
+      "column": 59
+    },
+    {
+      "rule": "C1",
+      "path": "python/C1/bad_4.py",
+      "line": 2,
+      "column": 20
+    },
+    {
+      "rule": "C2",
+      "path": "python/C2/bad_1.py",
+      "line": 2,
+      "column": 11
+    },
+    {
+      "rule": "C2",
+      "path": "python/C2/bad_2.py",
+      "line": 2,
+      "column": 12
+    },
+    {
+      "rule": "C2",
+      "path": "python/C2/bad_3.py",
+      "line": 2,
+      "column": 21
+    },
+    {
+      "rule": "C3",
+      "path": "python/C3/bad_1.py",
+      "line": 2,
+      "column": 13
+    },
+    {
+      "rule": "C3",
+      "path": "python/C3/bad_2.py",
+      "line": 2,
+      "column": 20
+    },
+    {
+      "rule": "C3",
+      "path": "python/C3/bad_3.py",
+      "line": 2,
+      "column": 39
+    },
+    {
+      "rule": "C4",
+      "path": "python/C4/bad_1.py",
+      "line": 7,
+      "column": 5
+    },
+    {
+      "rule": "C4",
+      "path": "python/C4/bad_2.py",
+      "line": 8,
+      "column": 5
+    },
+    {
+      "rule": "C4",
+      "path": "python/C4/bad_3.py",
+      "line": 5,
+      "column": 5
+    },
+    {
+      "rule": "C5",
+      "path": "python/C5/bad_1.py",
+      "line": 5,
+      "column": 13
+    },
+    {
+      "rule": "C5",
+      "path": "python/C5/bad_2.py",
+      "line": 5,
+      "column": 18
+    },
+    {
+      "rule": "C5",
+      "path": "python/C5/bad_3.py",
+      "line": 5,
+      "column": 12
+    },
+    {
+      "rule": "C6",
+      "path": "python/C6/bad_1.py",
+      "line": 4,
+      "column": 5
+    },
+    {
+      "rule": "C6",
+      "path": "python/C6/bad_2.py",
+      "line": 4,
+      "column": 5
+    },
+    {
+      "rule": "C6",
+      "path": "python/C6/bad_3.py",
+      "line": 1,
+      "column": 5
+    },
+    {
+      "rule": "C7",
+      "path": "python/C7/bad_1.py",
+      "line": 8,
+      "column": 13
+    },
+    {
+      "rule": "C7",
+      "path": "python/C7/bad_2.py",
+      "line": 6,
+      "column": 13
+    },
+    {
+      "rule": "C7",
+      "path": "python/C7/bad_3.py",
+      "line": 7,
+      "column": 15
+    },
+    {
+      "rule": "C0",
+      "path": "typescript/C0/bad_1.ts",
+      "line": 2,
+      "column": 3
+    },
+    {
+      "rule": "C2",
+      "path": "typescript/C0/bad_1.ts",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C1",
+      "path": "typescript/C0/bad_2.ts",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C0",
+      "path": "typescript/C0/bad_2.ts",
+      "line": 2,
+      "column": 34
+    },
+    {
+      "rule": "C0",
+      "path": "typescript/C0/bad_3.ts",
+      "line": 2,
+      "column": 3
+    },
+    {
+      "rule": "C2",
+      "path": "typescript/C0/bad_3.ts",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C1",
+      "path": "typescript/C1/bad_1.ts",
+      "line": 2,
+      "column": 25
+    },
+    {
+      "rule": "C1",
+      "path": "typescript/C1/bad_2.ts",
+      "line": 2,
+      "column": 22
+    },
+    {
+      "rule": "C1",
+      "path": "typescript/C1/bad_3.ts",
+      "line": 7,
+      "column": 20
+    },
+    {
+      "rule": "C2",
+      "path": "typescript/C2/bad_1.ts",
+      "line": 2,
+      "column": 23
+    },
+    {
+      "rule": "C2",
+      "path": "typescript/C2/bad_2.ts",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C2",
+      "path": "typescript/C2/bad_3.ts",
+      "line": 2,
+      "column": 17
+    },
+    {
+      "rule": "C3",
+      "path": "typescript/C3/bad_1.ts",
+      "line": 2,
+      "column": 25
+    },
+    {
+      "rule": "C3",
+      "path": "typescript/C3/bad_2.ts",
+      "line": 2,
+      "column": 23
+    },
+    {
+      "rule": "C3",
+      "path": "typescript/C3/bad_3.ts",
+      "line": 2,
+      "column": 27
+    },
+    {
+      "rule": "C4",
+      "path": "typescript/C4/bad_1.ts",
+      "line": 3,
+      "column": 3
+    },
+    {
+      "rule": "C4",
+      "path": "typescript/C4/bad_2.ts",
+      "line": 2,
+      "column": 3
+    },
+    {
+      "rule": "C4",
+      "path": "typescript/C4/bad_3.ts",
+      "line": 3,
+      "column": 3
+    },
+    {
+      "rule": "C5",
+      "path": "typescript/C5/bad_1.ts",
+      "line": 2,
+      "column": 15
+    },
+    {
+      "rule": "C5",
+      "path": "typescript/C5/bad_2.ts",
+      "line": 3,
+      "column": 16
+    },
+    {
+      "rule": "C5",
+      "path": "typescript/C5/bad_3.ts",
+      "line": 1,
+      "column": 37
+    },
+    {
+      "rule": "C6",
+      "path": "typescript/C6/bad_1.ts",
+      "line": 4,
+      "column": 17
+    },
+    {
+      "rule": "C6",
+      "path": "typescript/C6/bad_2.ts",
+      "line": 3,
+      "column": 23
+    },
+    {
+      "rule": "C6",
+      "path": "typescript/C6/bad_3.ts",
+      "line": 3,
+      "column": 30
+    },
+    {
+      "rule": "C7",
+      "path": "typescript/C7/bad_1.ts",
+      "line": 4,
+      "column": 17
+    },
+    {
+      "rule": "C7",
+      "path": "typescript/C7/bad_2.ts",
+      "line": 4,
+      "column": 17
+    },
+    {
+      "rule": "C7",
+      "path": "typescript/C7/bad_3.ts",
+      "line": 4,
+      "column": 17
+    }
+  ]
+}
