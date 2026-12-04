@@ -115,8 +115,16 @@ fn run(args: &CheckArgs) -> Result<bool, String> {
 
     let extra = config.amount_names.clone();
     let mut findings = Vec::new();
+    let mut noted = false;
     for t in &targets {
-        let Ok(text) = std::fs::read_to_string(&t.abs) else {
+        let Ok(bytes) = std::fs::read(&t.abs) else {
+            continue;
+        };
+        // A file we cannot decode is noted on stderr, not silently dropped. This is not a misuse
+        // of the tool, so it raises the "something to look at" exit 1, not exit 2.
+        let Ok(text) = String::from_utf8(bytes) else {
+            eprintln!("quarter-guard: not scanned: not UTF-8 {}", t.display);
+            noted = true;
             continue;
         };
         let src = finding::Source::new(text);
@@ -129,7 +137,7 @@ fn run(args: &CheckArgs) -> Result<bool, String> {
     }
 
     let findings = dedupe(findings);
-    let had = !findings.is_empty();
+    let had = !findings.is_empty() || noted;
     print!("{}", report::render(args.format.into(), &findings));
     Ok(had)
 }

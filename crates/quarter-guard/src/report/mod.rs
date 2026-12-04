@@ -28,11 +28,15 @@ pub(crate) fn hide_keys(line: &str) -> String {
     let bytes = line.as_bytes();
     let mut out = String::new();
     let mut i = 0;
+    // Start of the current run of non-literal bytes, copied as a UTF-8 slice (never byte by byte,
+    // which would split a multi-byte character into mojibake).
+    let mut plain_start = 0;
     while i < bytes.len() {
         let c = bytes[i];
         if (c == b'"' || c == b'\'' || c == b'`')
             && let Some(close) = bytes[i + 1..].iter().position(|&b| b == c)
         {
+            out.push_str(&line[plain_start..i]);
             let end = i + 1 + close;
             let inner = &line[i + 1..end];
             if is_key_shaped(inner) {
@@ -41,11 +45,12 @@ pub(crate) fn hide_keys(line: &str) -> String {
                 out.push_str(&line[i..=end]);
             }
             i = end + 1;
+            plain_start = i;
             continue;
         }
-        out.push(c as char);
         i += 1;
     }
+    out.push_str(&line[plain_start..]);
     out
 }
 

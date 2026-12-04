@@ -36,10 +36,7 @@ fn findings(path: &str) -> Vec<Value> {
 }
 
 fn c5_count(path: &str) -> usize {
-    findings(path)
-        .iter()
-        .filter(|f| f["rule"] == "C5")
-        .count()
+    findings(path).iter().filter(|f| f["rule"] == "C5").count()
 }
 
 // ---- Defect 1a: C5 false negatives. Each MUST fire C5. ----
@@ -127,9 +124,18 @@ fn defect_2_json_match_is_byte_for_byte() {
     let src = std::fs::read_to_string(repo_root().join(path)).unwrap();
     let want = src.lines().nth(1).unwrap();
 
-    assert_eq!(got, want, "JSON match must equal the source line byte-for-byte");
-    assert!(got.contains("café_total"), "match should contain café_total, got {got:?}");
-    assert!(!got.contains("cafÃ©"), "match must not be mojibake, got {got:?}");
+    assert_eq!(
+        got, want,
+        "JSON match must equal the source line byte-for-byte"
+    );
+    assert!(
+        got.contains("café_total"),
+        "match should contain café_total, got {got:?}"
+    );
+    assert!(
+        !got.contains("cafÃ©"),
+        "match must not be mojibake, got {got:?}"
+    );
 }
 
 // ---- Defect 3: a non-UTF-8 source file must be noted, not silently skipped. ----
@@ -171,8 +177,16 @@ fn defect_3_non_utf8_is_noted_not_skipped() {
 // stderr only, so the JSON report is an empty array and the run exits 1.
 #[test]
 fn defect_3_unscanned_alone_has_empty_report() {
-    let (code, out, err) = run(&["check", "fixtures/guard-defects/nonutf8", "--format", "json"]);
-    assert_eq!(code, 1, "an unscanned file alone exits 1, got stderr {err:?}");
+    let (code, out, err) = run(&[
+        "check",
+        "fixtures/guard-defects/nonutf8",
+        "--format",
+        "json",
+    ]);
+    assert_eq!(
+        code, 1,
+        "an unscanned file alone exits 1, got stderr {err:?}"
+    );
     assert!(
         err.contains("not scanned: not UTF-8"),
         "the note must still be on stderr, got {err:?}"
@@ -198,7 +212,10 @@ fn defect_3_findings_and_unscanned_both_surface() {
         "--format",
         "json",
     ]);
-    assert_eq!(code, 1, "findings plus an unscanned file still exit 1, got stderr {err:?}");
+    assert_eq!(
+        code, 1,
+        "findings plus an unscanned file still exit 1, got stderr {err:?}"
+    );
     assert!(
         err.contains("not scanned: not UTF-8") && err.contains("latin1_amount.py"),
         "the note must still be on stderr, got {err:?}"
@@ -220,5 +237,8 @@ fn defect_3_bad_path_still_exits_2() {
         "--format",
         "json",
     ]);
-    assert_eq!(code, 2, "a missing path is misuse and must exit 2, got stderr {err:?}");
+    assert_eq!(
+        code, 2,
+        "a missing path is misuse and must exit 2, got stderr {err:?}"
+    );
 }

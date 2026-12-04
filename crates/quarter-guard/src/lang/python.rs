@@ -261,6 +261,42 @@ fn rule_c4(ctx: &mut Ctx, class: Node) {
     }
 }
 
+/// Whether a call object denotes the `datetime` or `date` type, bare (`datetime.now()`,
+/// `date.today()`), double-dotted (`datetime.datetime.now()`, `datetime.date.today()`) or
+/// aliased (`import datetime as dt; dt.datetime.now()`). The object is the final type component,
+/// so for a qualified object it is the attribute name that matters, not the module in front of it.
+fn is_clock_type(ctx: &Ctx, obj: Node) -> bool {
+    match obj.kind() {
+        "identifier" => matches!(text(ctx, obj), "datetime" | "date"),
+        "attribute" => {
+            field(obj, "attribute").is_some_and(|a| matches!(text(ctx, a), "datetime" | "date"))
+        }
+        _ => false,
+    }
+}
+
+/// Whether a `timedelta(days=...)` value is a single business-day step: the literal `1`, its
+/// signed forms `+1` and `-1`, or a conditional whose branches are each a single-day step
+/// (`1 if forward else -1`). A two-day jump such as `-2` is not a single-day step.
+fn is_single_day_step(ctx: &Ctx, value: Node) -> bool {
+    let v = unwrap_parens(value, "parenthesized_expression");
+    match v.kind() {
+        "integer" => text(ctx, v) == "1",
+        "unary_operator" => {
+            text(ctx, v).starts_with(['+', '-'])
+                && v.named_child(0).is_some_and(|a| is_single_day_step(ctx, a))
+        }
+        "conditional_expression" => {
+            let branches = named(v);
+            branches
+                .first()
+                .is_some_and(|b| is_single_day_step(ctx, *b))
+                && branches.last().is_some_and(|b| is_single_day_step(ctx, *b))
+        }
+        _ => false,
+    }
+}
+
 fn rule_c5(ctx: &mut Ctx, func: Node) {
     let Some(name_node) = field(func, "name") else {
         return;
@@ -278,9 +314,10 @@ fn rule_c5(ctx: &mut Ctx, func: Node) {
         let Some(f) = field(n, "function") else {
             return;
         };
-        if let Some((obj, attr)) = attr_parts(ctx, f)
-            && matches!(obj, "datetime" | "date")
-            && matches!(attr, "now" | "today" | "utcnow")
+        if f.kind() == "attribute"
+            && let Some(attr) = field(f, "attribute")
+            && matches!(text(ctx, attr), "now" | "today" | "utcnow")
+            && field(f, "object").is_some_and(|o| is_clock_type(ctx, o))
             && field(n, "arguments").is_some_and(|a| a.named_child_count() == 0)
         {
             hits.push(n);
@@ -296,11 +333,9 @@ fn rule_c5(ctx: &mut Ctx, func: Node) {
                 })
             })
             && let Some(val) = field(days, "value")
+            && !is_single_day_step(ctx, val)
         {
-            let is_one = val.kind() == "integer" && text(ctx, val) == "1";
-            if !is_one {
-                hits.push(n);
-            }
+            hits.push(n);
         }
     });
     for h in hits {
