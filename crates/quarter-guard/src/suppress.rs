@@ -116,7 +116,7 @@ mod tests {
     use super::*;
 
     fn rules(comment: &str) -> Vec<Rule> {
-        parse(comment).map(|d| d.rules).unwrap_or_default()
+        parse(comment).map_or_else(Vec::new, |d| d.rules)
     }
 
     // Regression: the parser once read two characters of a rule id, so `ignore C10` suppressed C1
