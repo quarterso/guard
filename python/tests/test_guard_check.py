@@ -28,12 +28,12 @@ QUARTER = ROOT / "python" / "bin" / "quarter"
 GUARD = ROOT / "fixtures" / "guard"
 CONFIG = ROOT / "fixtures" / "guard-config"
 EXPECTED = json.loads((GUARD / "expected.json").read_text(encoding="utf-8"))["findings"]
-RULES = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7"]
+RULES = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"]
 KEYS = {"rule", "path", "line", "column", "match", "fix", "source"}
 # Money-integration correctness only (D661): no rule or finding text reads as a security finding.
 NOT_SAID = re.compile(r"attack|exploit|vulnerab|malicious|severity|threat|breach|forg|spoof|hacker|cve-", re.IGNORECASE)
 TEXT_LINE = re.compile(
-    r"^(?P<path>[^:\s]+):(?P<line>\d+):(?P<column>\d+) (?P<rule>C\d) (?P<name>[^.]+)\. Fix: .+\. Source: https://\S+$"
+    r"^(?P<path>[^:\s]+):(?P<line>\d+):(?P<column>\d+) (?P<rule>C\d+) (?P<name>[^.]+)\. Fix: .+\. Source: https://\S+$"
 )
 
 
@@ -151,7 +151,7 @@ class RealBinary(unittest.TestCase):
         self.assertEqual(code, 1)
         want = [key(f) for f in EXPECTED if f["rule"] in ("C1", "C2")]
         self.assertEqual([key(f) for f in json.loads(out)], want)
-        self.assertEqual(self.guard(".", "--rules", "C9")[0], 2)
+        self.assertEqual(self.guard(".", "--rules", "C11")[0], 2)  # not a rule (C0 to C10 are)
 
     def test_the_config_in_the_current_folder_adds_names_leaves_out_paths_and_turns_rules_off(self):
         code, out, err = self.guard(".", "--format", "json", cwd=CONFIG)

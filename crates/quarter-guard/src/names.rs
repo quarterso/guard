@@ -125,6 +125,98 @@ pub fn is_verifier_name(name: &str) -> bool {
             .any(|s| matches!(s.as_str(), "signature" | "sig" | "webhook"))
 }
 
+// ---- C8, C9, C10 segment sets ----
+
+/// Resource segments that denote a money move (a create on one needs an idempotency key).
+const MONEY_MOVE: &[&str] = &[
+    "refund",
+    "refunds",
+    "payout",
+    "payouts",
+    "transfer",
+    "transfers",
+    "payment",
+    "payments",
+    "charge",
+    "charges",
+    "disbursement",
+    "disbursements",
+];
+/// Segments that mark a resource as setup, not a money move, even if it carries `payment`.
+const MONEY_MOVE_NOT: &[&str] = &[
+    "method", "methods", "source", "sources", "token", "tokens", "link", "links", "session",
+    "sessions",
+];
+const COUNT: &[&str] = &[
+    "count",
+    "counts",
+    "parts",
+    "part",
+    "splits",
+    "installments",
+    "installment",
+    "people",
+    "persons",
+    "person",
+    "recipients",
+    "recipient",
+    "employees",
+    "employee",
+    "payees",
+    "payee",
+    "members",
+    "member",
+    "divisor",
+    "divisors",
+    "ways",
+    "heads",
+];
+const DATE_MARK: &[&str] = &["date", "dated", "timestamp", "datetime", "asof"];
+
+/// A `<resource>.create` whose resource moves money (refund, payout, transfer, payment, charge),
+/// excluding setup resources such as a payment method or a checkout session.
+pub fn is_money_move_resource(name: &str) -> bool {
+    let segs = segments(name);
+    if has(&segs, MONEY_MOVE_NOT) {
+        return false;
+    }
+    has(&segs, MONEY_MOVE)
+}
+
+/// A name that carries an idempotency key (`idempotency_key`, `idempotencyKey`).
+pub fn has_idempotency_segment(name: &str) -> bool {
+    segments(name).iter().any(|s| s == "idempotency")
+}
+
+/// An exchange-rate name (`rate`, `fx`, `fx_rate`, `exchangeRate`, `conversionRate`).
+pub fn is_rate_name(name: &str) -> bool {
+    segments(name).iter().any(|s| s == "rate" || s == "fx")
+}
+
+/// A count a money amount is split across (`count`, `installments`, `people`, bare `n`).
+pub fn is_count_name(name: &str) -> bool {
+    name == "n" || has(&segments(name), COUNT)
+}
+
+/// A date or as-of marker beside a rate (`date`, `timestamp`, `as_of`, `asOf`).
+pub fn has_date_marker(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    if lower.contains("as_of") || lower.contains("asof") {
+        return true;
+    }
+    has(&segments(name), DATE_MARK)
+}
+
+/// A helper that allocates a remainder (`allocate`, `distribute`, `remainder`, `largest`).
+pub fn is_allocate_name(name: &str) -> bool {
+    segments(name).iter().any(|s| {
+        matches!(
+            s.as_str(),
+            "allocate" | "distribute" | "remainder" | "largest"
+        )
+    })
+}
+
 /// An event-type-shaped literal, as in `invoice.paid` or `PAYMENT.CAPTURE.COMPLETED`:
 /// `^[A-Za-z_]+(\.[A-Za-z_]+)+$`.
 pub fn is_event_type_literal(value: &str) -> bool {

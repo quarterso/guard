@@ -56,6 +56,24 @@
       "column": 30
     },
     {
+      "rule": "C10",
+      "path": "javascript/C10/bad_1.js",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C10",
+      "path": "javascript/C10/bad_2.js",
+      "line": 2,
+      "column": 21
+    },
+    {
+      "rule": "C10",
+      "path": "javascript/C10/bad_3.js",
+      "line": 2,
+      "column": 21
+    },
+    {
       "rule": "C2",
       "path": "javascript/C2/bad_1.js",
       "line": 2,
@@ -164,6 +182,42 @@
       "column": 17
     },
     {
+      "rule": "C8",
+      "path": "javascript/C8/bad_1.js",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C8",
+      "path": "javascript/C8/bad_2.js",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C8",
+      "path": "javascript/C8/bad_3.js",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C9",
+      "path": "javascript/C9/bad_1.js",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C9",
+      "path": "javascript/C9/bad_2.js",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C9",
+      "path": "javascript/C9/bad_3.js",
+      "line": 2,
+      "column": 10
+    },
+    {
       "rule": "C0",
       "path": "python/C0/bad_1.py",
       "line": 2,
@@ -222,6 +276,24 @@
       "path": "python/C1/bad_4.py",
       "line": 2,
       "column": 20
+    },
+    {
+      "rule": "C10",
+      "path": "python/C10/bad_1.py",
+      "line": 2,
+      "column": 12
+    },
+    {
+      "rule": "C10",
+      "path": "python/C10/bad_2.py",
+      "line": 2,
+      "column": 12
+    },
+    {
+      "rule": "C10",
+      "path": "python/C10/bad_3.py",
+      "line": 2,
+      "column": 18
     },
     {
       "rule": "C2",
@@ -332,6 +404,42 @@
       "column": 15
     },
     {
+      "rule": "C8",
+      "path": "python/C8/bad_1.py",
+      "line": 5,
+      "column": 12
+    },
+    {
+      "rule": "C8",
+      "path": "python/C8/bad_2.py",
+      "line": 2,
+      "column": 12
+    },
+    {
+      "rule": "C8",
+      "path": "python/C8/bad_3.py",
+      "line": 5,
+      "column": 12
+    },
+    {
+      "rule": "C9",
+      "path": "python/C9/bad_1.py",
+      "line": 3,
+      "column": 12
+    },
+    {
+      "rule": "C9",
+      "path": "python/C9/bad_2.py",
+      "line": 3,
+      "column": 12
+    },
+    {
+      "rule": "C9",
+      "path": "python/C9/bad_3.py",
+      "line": 6,
+      "column": 12
+    },
+    {
       "rule": "C0",
       "path": "typescript/C0/bad_1.ts",
       "line": 2,
@@ -384,6 +492,24 @@
       "path": "typescript/C1/bad_3.ts",
       "line": 7,
       "column": 20
+    },
+    {
+      "rule": "C10",
+      "path": "typescript/C10/bad_1.ts",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C10",
+      "path": "typescript/C10/bad_2.ts",
+      "line": 2,
+      "column": 21
+    },
+    {
+      "rule": "C10",
+      "path": "typescript/C10/bad_3.ts",
+      "line": 2,
+      "column": 21
     },
     {
       "rule": "C2",
@@ -492,6 +618,42 @@
       "path": "typescript/C7/bad_3.ts",
       "line": 4,
       "column": 17
+    },
+    {
+      "rule": "C8",
+      "path": "typescript/C8/bad_1.ts",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C8",
+      "path": "typescript/C8/bad_2.ts",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C8",
+      "path": "typescript/C8/bad_3.ts",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "rule": "C9",
+      "path": "typescript/C9/bad_1.ts",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C9",
+      "path": "typescript/C9/bad_2.ts",
+      "line": 3,
+      "column": 10
+    },
+    {
+      "rule": "C9",
+      "path": "typescript/C9/bad_3.ts",
+      "line": 2,
+      "column": 10
     }
   ]
 }

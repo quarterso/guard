@@ -1,6 +1,6 @@
 # Quarter Guard
 
-Check money code for integration mistakes, on your own machine. Static rules C0 to C7 for Python, JavaScript and TypeScript; no model, no network.
+Check money code for integration mistakes, on your own machine. Static rules C0 to C10 for Python, JavaScript and TypeScript; no model, no network.
 
 ## Install
 
@@ -50,6 +50,9 @@ quarter-guard check . --format json # machine-readable, beside the human output
 | C5 | Business days from local time or plain days |
 | C6 | A payment webhook with no duplicate check |
 | C7 | A payment webhook acted on before its signature is checked |
+| C8 | A money move with no idempotency key |
+| C9 | A currency conversion in a float or with no rate date |
+| C10 | Money divided with the remainder dropped |
 
 ### The command
 
@@ -79,8 +82,11 @@ Output is deterministic: the same files give byte-identical output in every form
 ## Limits
 
 - It checks **Python, JavaScript and TypeScript only**. Other languages are not read.
-- It is a set of **static name-and-shape rules**, not a type checker or a prover. It catches the integration mistakes C0 to C7, not logic errors in your maths.
-- The rules key off **names** (an `amount`/`fee`/`total` field, a `verify_signature` call). Code that hides money behind generic names (`x`, `data`) is not seen. The tricky-but-correct `good_*` fixtures under `fixtures/guard/` pin what must **not** fire; the `bad_*` fixtures pin what must. The full expected set is `fixtures/guard/expected.json` (82 findings), checked by `crates/quarter-guard/tests/fixtures.rs`.
+- It is a set of **static name-and-shape rules**, not a type checker or a prover. It catches the integration mistakes C0 to C10, not logic errors in your maths.
+- **C8** sees an idempotency key passed in the same call (an argument or an options object). A key set by a wrapper or a client default elsewhere is not seen, so C8 may fire there; turn it off for that path in `guard.toml` or suppress it with a reason.
+- **C9** fires on any conversion whose rate has no date or as-of beside it in the same function, even when the rate is exact. That is strict on purpose: an undated rate cannot be audited.
+- **C10** looks for remainder handling (`divmod`, a remainder assigned, an allocate helper) in the same function only. Allocation done in a caller is not seen.
+- The rules key off **names** (an `amount`/`fee`/`total` field, a `verify_signature` call). Code that hides money behind generic names (`x`, `data`) is not seen. The tricky-but-correct `good_*` fixtures under `fixtures/guard/` pin what must **not** fire; the `bad_*` fixtures pin what must. The full expected set is `fixtures/guard/expected.json` (109 findings), checked by `crates/quarter-guard/tests/fixtures.rs`.
 - The four reviewer-found edge cases (C5 false negatives and false positives, byte-exact JSON `match`, and non-UTF-8 handling) are pinned by `crates/quarter-guard/tests/defects.rs`.
 
 ## Use it with the rest of Quarter

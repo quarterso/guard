@@ -49,11 +49,11 @@ pub fn detect(ctx: &mut Ctx, root: Node) {
     for v in values {
         value_rules(ctx, v);
     }
-    for c in c2_calls {
-        c2_tofixed(ctx, c);
+    for c in &c2_calls {
+        c2_tofixed(ctx, *c);
     }
-    for d in c2_divs {
-        c2_round_over_k(ctx, d);
+    for d in &c2_divs {
+        c2_round_over_k(ctx, *d);
     }
     for m in models {
         rule_c4(ctx, m);
@@ -62,6 +62,13 @@ pub fn detect(ctx: &mut Ctx, root: Node) {
         rule_c5(ctx, *f);
     }
     rules_c6_c7(ctx, root);
+    for c in &c2_calls {
+        rule_c8(ctx, *c);
+    }
+    for d in &c2_divs {
+        rule_c9(ctx, *d, root);
+        rule_c10(ctx, *d, root);
+    }
 }
 
 fn text<'a>(ctx: &Ctx<'a>, n: Node) -> &'a str {
@@ -759,4 +766,208 @@ fn rules_c6_c7(ctx: &mut Ctx, root: Node) {
             ctx.push(Rule::C7, rhs);
         }
     }
+}
+
+// ---- C8: a money move with no idempotency key ----
+
+fn mentions_named(ctx: &Ctx, node: Node, pred: fn(&str) -> bool) -> bool {
+    let mut found = false;
+    each(node, |n| {
+        if found {
+            return;
+        }
+        if matches!(n.kind(), "identifier" | "property_identifier") {
+            found = pred(text(ctx, n));
+        }
+    });
+    found
+}
+
+fn mentions_rate(ctx: &Ctx, node: Node) -> bool {
+    mentions_named(ctx, node, names::is_rate_name)
+}
+
+fn mentions_count(ctx: &Ctx, node: Node) -> bool {
+    mentions_named(ctx, node, names::is_count_name)
+}
+
+fn call_has_idempotency(ctx: &Ctx, call: Node) -> bool {
+    let Some(args) = field(call, "arguments") else {
+        return false;
+    };
+    let mut found = false;
+    each(args, |n| {
+        if found {
+            return;
+        }
+        let hit = match n.kind() {
+            "pair" => {
+                let key = field(n, "key");
+                key.is_some_and(|k| match k.kind() {
+                    "property_identifier" => names::has_idempotency_segment(text(ctx, k)),
+                    "string" => {
+                        string_value(ctx, k).is_some_and(|s| names::has_idempotency_segment(&s))
+                    }
+                    _ => false,
+                })
+            }
+            "shorthand_property_identifier" => names::has_idempotency_segment(text(ctx, n)),
+            _ => false,
+        };
+        found |= hit;
+    });
+    found
+}
+
+fn rule_c8(ctx: &mut Ctx, call: Node) {
+    let Some(f) = field(call, "function") else {
+        return;
+    };
+    if f.kind() != "member_expression" {
+        return;
+    }
+    let Some((obj, prop)) = member_parts(ctx, f) else {
+        return;
+    };
+    if prop != "create" {
+        return;
+    }
+    let resource = match obj.kind() {
+        "identifier" => text(ctx, obj),
+        "member_expression" => match field(obj, "property") {
+            Some(p) => text(ctx, p),
+            None => return,
+        },
+        _ => return,
+    };
+    if !names::is_money_move_resource(resource) {
+        return;
+    }
+    if call_has_idempotency(ctx, call) {
+        return;
+    }
+    ctx.push(Rule::C8, call);
+}
+
+// ---- C9: a currency conversion in a float or with no rate date ----
+
+fn is_float_value(ctx: &Ctx, n: Node) -> bool {
+    is_number_literal(ctx, n) || (n.kind() == "call_expression" && is_float_producer(ctx, n))
+}
+
+fn float_var(ctx: &Ctx, scope: Node, name: &str) -> bool {
+    let mut found = false;
+    each(scope, |n| {
+        if found {
+            return;
+        }
+        let (target, value) = match n.kind() {
+            "variable_declarator" => (field(n, "name"), field(n, "value")),
+            "assignment_expression" => (field(n, "left"), field(n, "right")),
+            _ => return,
+        };
+        if let (Some(t), Some(v)) = (target, value)
+            && t.kind() == "identifier"
+            && text(ctx, t) == name
+            && is_float_value(ctx, v)
+        {
+            found = true;
+        }
+    });
+    found
+}
+
+fn rate_is_float(ctx: &Ctx, rate: Node, scope: Node) -> bool {
+    if is_float_value(ctx, rate) {
+        return true;
+    }
+    rate.kind() == "identifier" && float_var(ctx, scope, text(ctx, rate))
+}
+
+fn scope_has_date_marker(ctx: &Ctx, scope: Node) -> bool {
+    let mut found = false;
+    each(scope, |n| {
+        if found {
+            return;
+        }
+        if matches!(n.kind(), "identifier" | "property_identifier") {
+            found = names::has_date_marker(text(ctx, n));
+        }
+    });
+    found
+}
+
+fn enclosing_scope<'a>(node: Node<'a>, root: Node<'a>) -> Node<'a> {
+    let mut n = node;
+    while let Some(p) = n.parent() {
+        if FUNCTION_KINDS.contains(&p.kind()) {
+            return p;
+        }
+        n = p;
+    }
+    root
+}
+
+fn rule_c9(ctx: &mut Ctx, node: Node, root: Node) {
+    let Some(op) = field(node, "operator").map(|o| text(ctx, o)) else {
+        return;
+    };
+    if op != "*" && op != "/" {
+        return;
+    }
+    let (Some(l), Some(r)) = (field(node, "left"), field(node, "right")) else {
+        return;
+    };
+    let rate = if mentions_rate(ctx, l) {
+        l
+    } else if mentions_rate(ctx, r) {
+        r
+    } else {
+        return;
+    };
+    if !(mentions_amount(ctx, l) || mentions_amount(ctx, r)) {
+        return;
+    }
+    let scope = enclosing_scope(node, root);
+    if rate_is_float(ctx, rate, scope) || !scope_has_date_marker(ctx, scope) {
+        ctx.push(Rule::C9, node);
+    }
+}
+
+// ---- C10: money divided with the remainder dropped ----
+
+fn scope_has_remainder(ctx: &Ctx, scope: Node) -> bool {
+    let mut found = false;
+    each(scope, |n| {
+        if found {
+            return;
+        }
+        let hit = match n.kind() {
+            "binary_expression" => field(n, "operator").is_some_and(|o| text(ctx, o) == "%"),
+            "call_expression" => callee_name(ctx, n).is_some_and(names::is_allocate_name),
+            _ => false,
+        };
+        found |= hit;
+    });
+    found
+}
+
+fn rule_c10(ctx: &mut Ctx, node: Node, root: Node) {
+    if field(node, "operator").map(|o| text(ctx, o)) != Some("/") {
+        return;
+    }
+    let (Some(l), Some(r)) = (field(node, "left"), field(node, "right")) else {
+        return;
+    };
+    if r.kind() == "number" && text(ctx, r) == "1" {
+        return;
+    }
+    if !mentions_amount(ctx, l) || !mentions_count(ctx, r) {
+        return;
+    }
+    let scope = enclosing_scope(node, root);
+    if scope_has_remainder(ctx, scope) {
+        return;
+    }
+    ctx.push(Rule::C10, node);
 }

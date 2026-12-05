@@ -25,11 +25,13 @@ fn parse(inner: &str) -> Option<Directive> {
         s = s.trim_start();
         let bytes = s.as_bytes();
         if bytes.len() >= 2 && bytes[0] == b'C' && bytes[1].is_ascii_digit() {
+            // Read `C` followed by all its digits, so two-digit ids (C10) parse whole.
+            let end = 1 + bytes[1..].iter().take_while(|b| b.is_ascii_digit()).count();
             {
-                let rule = Rule::parse(&s[..2])?;
+                let rule = Rule::parse(&s[..end])?;
                 rules.push(rule);
             }
-            s = &s[2..];
+            s = &s[end..];
             let after = s.trim_start();
             if let Some(rest) = after.strip_prefix(',') {
                 s = rest;
@@ -107,4 +109,43 @@ pub fn scan(root: tree_sitter::Node, src: &Source, path: &str) -> (Vec<Finding>,
         }
     }
     (c0, Suppressions { per_line })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rules(comment: &str) -> Vec<Rule> {
+        parse(comment).map_or_else(Vec::new, |d| d.rules)
+    }
+
+    // Regression: the parser once read two characters of a rule id, so `ignore C10` suppressed C1
+    // and silently hid C1 findings, while C10 itself was never suppressed.
+    #[test]
+    fn ignore_c10_names_c10_and_never_c1() {
+        let got = rules("quarter-guard: ignore C10 because the split is allocated by the caller");
+        assert_eq!(got, vec![Rule::C10]);
+        assert!(!got.contains(&Rule::C1));
+    }
+
+    #[test]
+    fn ignore_c1_names_c1_and_never_c10() {
+        let got = rules("quarter-guard: ignore C1 because the float is a display value");
+        assert_eq!(got, vec![Rule::C1]);
+        assert!(!got.contains(&Rule::C10));
+    }
+
+    #[test]
+    fn a_list_mixing_one_and_two_digit_ids_reads_each_whole() {
+        assert_eq!(
+            rules("quarter-guard: ignore C10, C1,C9 because reviewed"),
+            vec![Rule::C10, Rule::C1, Rule::C9]
+        );
+    }
+
+    #[test]
+    fn an_unknown_id_voids_the_directive() {
+        assert!(parse("quarter-guard: ignore C11 because reviewed").is_none());
+        assert!(parse("quarter-guard: ignore C100 because reviewed").is_none());
+    }
 }

@@ -11,9 +11,12 @@ pub enum Rule {
     C5,
     C6,
     C7,
+    C8,
+    C9,
+    C10,
 }
 
-pub const ALL_RULES: [Rule; 8] = [
+pub const ALL_RULES: [Rule; 11] = [
     Rule::C0,
     Rule::C1,
     Rule::C2,
@@ -22,6 +25,9 @@ pub const ALL_RULES: [Rule; 8] = [
     Rule::C5,
     Rule::C6,
     Rule::C7,
+    Rule::C8,
+    Rule::C9,
+    Rule::C10,
 ];
 
 impl Rule {
@@ -35,6 +41,9 @@ impl Rule {
             Rule::C5 => "C5",
             Rule::C6 => "C6",
             Rule::C7 => "C7",
+            Rule::C8 => "C8",
+            Rule::C9 => "C9",
+            Rule::C10 => "C10",
         }
     }
 
@@ -53,6 +62,9 @@ impl Rule {
             Rule::C5 => "Business days from local time or plain days",
             Rule::C6 => "A payment webhook with no duplicate check",
             Rule::C7 => "A payment webhook acted on before its signature is checked",
+            Rule::C8 => "A money move with no idempotency key",
+            Rule::C9 => "A currency conversion in a float or with no rate date",
+            Rule::C10 => "Money divided with the remainder dropped",
         }
     }
 
@@ -67,6 +79,9 @@ impl Rule {
             Rule::C5 => "Use an explicit time zone and a business-day calendar.",
             Rule::C6 => "Record and check the event id so a repeated event runs once.",
             Rule::C7 => "Verify the signature on the raw body before reading the event.",
+            Rule::C8 => "Pass an idempotency key so a retried request runs once.",
+            Rule::C9 => "Convert with a Decimal rate and keep the rate's as-of date.",
+            Rule::C10 => "Split with divmod or an allocate helper and assign the remainder.",
         }
     }
 
@@ -80,6 +95,9 @@ impl Rule {
             Rule::C5 => "https://www.federalreserve.gov/aboutthefed/k8.htm",
             Rule::C6 => "https://docs.stripe.com/webhooks#handle-duplicate-events",
             Rule::C7 => "https://docs.stripe.com/webhooks#verify-events",
+            Rule::C8 => "https://docs.stripe.com/api/idempotent_requests",
+            Rule::C9 => "https://docs.stripe.com/currencies/conversions",
+            Rule::C10 => "https://martinfowler.com/eaaDev/money.html",
         }
     }
 
@@ -109,6 +127,15 @@ impl Rule {
             }
             Rule::C7 => {
                 "The processor's docs require verifying the signature on the raw body before trusting the event."
+            }
+            Rule::C8 => {
+                "A refund, payout, transfer or payment create retried without an idempotency key can run twice. Pass one."
+            }
+            Rule::C9 => {
+                "A rate in a float loses digits, and a rate with no date cannot be audited. Use a Decimal rate carrying its as-of date."
+            }
+            Rule::C10 => {
+                "Dividing an amount by a count with / or // drops the remainder, so the parts do not sum to the whole. Allocate the remainder."
             }
         }
     }
