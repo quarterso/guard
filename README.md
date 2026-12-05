@@ -77,8 +77,8 @@ Output is deterministic: the same files give byte-identical output in every form
 
 ## Use it with the rest of Quarter
 
-- **`quarter guard check ...`** — the Quarter hub command hands `guard` to this binary, so it runs the same from the hub or standalone.
-- **MCP / Claude plugin** — the Quarter plugin ships the money skills that call this tool. See the family page.
+- **`quarter guard check ...`**: the Quarter hub command hands `guard` to this binary, so it runs the same from the hub or standalone.
+- **MCP / Claude plugin**: the Quarter plugin ships the money skills that call this tool. See the family page.
 
 ## Verify a download
 
