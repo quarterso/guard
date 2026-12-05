@@ -2,9 +2,17 @@
 
 Check money code for integration mistakes, on your own machine. Static rules C0 to C7 for Python, JavaScript and TypeScript; no model, no network.
 
+## Install
+
+```sh
+brew install quarterso/tap/quarter-guard
+```
+
+Homebrew on macOS (Apple silicon or Intel) or Linux x86_64. The formula downloads this repository's release archive and checks its SHA-256. Or download the archive for your system from the [latest release](https://github.com/quarterso/guard/releases/latest) and verify it (below), or build from source with `cargo build --locked`.
+
 ## Run it in 60 seconds
 
-Download one archive from the [latest release](https://github.com/quarterso/guard/releases/latest), unpack it, and run the bundled example job:
+From the unpacked release archive or a clone of this repository (both carry `examples/`), run the bundled example job:
 
 ```sh
 quarter-guard check examples/stripe-payout/payout.py
