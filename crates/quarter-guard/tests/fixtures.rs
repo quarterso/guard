@@ -65,7 +65,9 @@ fn no_good_file_has_a_finding() {
 #[test]
 fn each_language_and_rule_has_three_bad_and_three_good_files() {
     for lang in ["python", "javascript", "typescript"] {
-        for rule in ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7"] {
+        for rule in [
+            "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10",
+        ] {
             let dir = guard_dir().join(lang).join(rule);
             let names: Vec<String> = std::fs::read_dir(&dir)
                 .unwrap()

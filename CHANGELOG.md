@@ -4,6 +4,7 @@ Changes to Quarter Guard are listed here. Versions follow semantic versioning. W
 
 ## Unreleased
 
+- **Three more money rules, C8 to C10, for Python, JavaScript and TypeScript**, spec-first (`docs/guard-rules-c8-c10.md`) with fixtures placed by hand: a money move (refund, payout, transfer, payment) created with no idempotency key (C8), a currency conversion held in a float or with no as-of date for its rate (C9), and an amount divided across a count with the remainder dropped (C10). Each finding carries its one-line fix and a source URL. 58 new fixture files and 27 new hand-placed findings in `fixtures/guard/expected.json` (now 109); `--rules` accepts `C8` to `C10`; the suppression parser now reads two-digit rule ids (`C10`). False-positive limits for each rule are written in the spec.
 - **Split out of the Quarter monorepo into its own repository, `quarterso/guard`, with history.** Quarter Guard was developed on the `f4-guard-main` branch of `quarterso/quarter` (it was never merged into that repository's main line); this repository carries that branch's guard commits. The Quarter hub keeps the `guard` handoff in its `quarter` command.
 
 ## 0.3.0 (2026-12-04)

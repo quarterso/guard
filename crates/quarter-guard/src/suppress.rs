@@ -25,11 +25,13 @@ fn parse(inner: &str) -> Option<Directive> {
         s = s.trim_start();
         let bytes = s.as_bytes();
         if bytes.len() >= 2 && bytes[0] == b'C' && bytes[1].is_ascii_digit() {
+            // Read `C` followed by all its digits, so two-digit ids (C10) parse whole.
+            let end = 1 + bytes[1..].iter().take_while(|b| b.is_ascii_digit()).count();
             {
-                let rule = Rule::parse(&s[..2])?;
+                let rule = Rule::parse(&s[..end])?;
                 rules.push(rule);
             }
-            s = &s[2..];
+            s = &s[end..];
             let after = s.trim_start();
             if let Some(rest) = after.strip_prefix(',') {
                 s = rest;
