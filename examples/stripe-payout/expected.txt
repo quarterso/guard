@@ -1,0 +1,3 @@
+examples/stripe-payout/payout.py:3:14 C1 Money in a float. Fix: Read the amount as a Decimal and keep integer minor units. Source: https://docs.python.org/3/library/decimal.html
+examples/stripe-payout/payout.py:4:11 C1 Money in a float. Fix: Read the amount as a Decimal and keep integer minor units. Source: https://docs.python.org/3/library/decimal.html
+C1: 2

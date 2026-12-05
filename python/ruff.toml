@@ -1,0 +1,2 @@
+# Ruff settings for the guard harness: the Quarter platform's line length.
+line-length = 120

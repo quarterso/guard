@@ -3,7 +3,7 @@ name = "quarter-guard"
 # The crate keeps its internal name; the command it builds is quarter guard (Quarter Guard).
 autobins = false
 description = "Check money code for integration mistakes on your own machine. Static rules for Python, JavaScript and TypeScript; no model, no network."
-readme = "README.md"
+readme = "../../README.md"
 keywords = ["finance", "linter", "money", "payments", "static-analysis"]
 categories = ["finance", "command-line-utilities", "development-tools"]
 edition.workspace = true

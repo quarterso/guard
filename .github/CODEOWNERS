@@ -1,0 +1,5 @@
+# Default owner for everything in the repo.
+* @quarterso/quarter-maintainers
+
+# Workflows, action pins and dependency policy get Engineering-PM review.
+/.github/ @quarterso/quarter-maintainers

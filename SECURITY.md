@@ -1,6 +1,6 @@
 # Security policy
 
-No independent security review of this code has been done.
+No independent security review of this code has been done. Quarter Guard reads source files on your own machine and makes no network calls.
 
 ## Reporting a problem
 
@@ -12,17 +12,14 @@ There is no bug bounty. We do not promise a response time.
 
 ## In scope
 
-- The signature check: a receipt that verifies when it should not, under a pinned key or without one.
-- Canonical bytes: two different statements, results or records that give the same bytes or the same hash, or one value that gives different bytes in two runs of this code.
-- The receipt log: an edit, removal or reorder of a day's receipts by someone without the key that a check against the log does not catch.
-- Key files: a signing key written or read with wider permissions than the code states.
-- Masking: text where `mask` leaves a run of six or more digits, or shows a card number that the stated rules say it hides. The rules and their limits are in `docs/threat-model.md`.
-- The Python verifier disagreeing with the Rust verifier on any receipt.
+- A crafted source file that makes `quarter-guard` read or write outside the paths it was given, hang, or crash instead of reporting.
+- A finding whose printed `match` line or message leaks a secret-shaped string from the scanned file (the tool hides key-shaped strings; a case it misses is in scope).
+- Non-deterministic output: the same files giving different bytes across runs.
 
 ## Out of scope
 
-- The limits already listed in `docs/threat-model.md` and in the crate READMEs, such as what masking does not catch and what a receipt does not show.
-- Problems that need the attacker to hold the signing key.
+- The limits listed in the README under "Limits", such as rules keying off names and what the static rules do not catch.
+- A missed real-world mistake that does not match a C0 to C7 rule: that is a feature request, not a security problem.
 - Problems in dependencies. Report those to their maintainers; tell us too if they change what this code can promise.
 
 ## Supported versions
