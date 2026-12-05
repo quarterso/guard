@@ -43,6 +43,18 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  deny:
+    name: dependency rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: cargo install --locked cargo-deny@0.22.1
+      - run: cargo deny check
+
   lint:
     # The Python harness's lint and format rules, with ruff pinned by version and hash so every run checks the same.
     name: python lint
