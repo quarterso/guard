@@ -151,7 +151,7 @@ class RealBinary(unittest.TestCase):
         self.assertEqual(code, 1)
         want = [key(f) for f in EXPECTED if f["rule"] in ("C1", "C2")]
         self.assertEqual([key(f) for f in json.loads(out)], want)
-        self.assertEqual(self.guard(".", "--rules", "C9")[0], 2)
+        self.assertEqual(self.guard(".", "--rules", "C11")[0], 2)  # not a rule (C0 to C10 are)
 
     def test_the_config_in_the_current_folder_adds_names_leaves_out_paths_and_turns_rules_off(self):
         code, out, err = self.guard(".", "--format", "json", cwd=CONFIG)
