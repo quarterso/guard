@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Quarter Guard
+description: Check money code for integration mistakes (floats, rounding, idempotency keys, webhook signatures) on every pull request.
+author: Quarter
+branding:
+  icon: shield
+  color: blue
+
+# Downloads one Quarter Guard release, checks its SHA-256 against the release's SHA256SUMS and its build attestation,
+# runs `quarter-guard check --format sarif`, and uploads the findings to code scanning so they show on the pull request.
+# The caller's workflow needs `security-events: write` for the upload (and `contents: read`). No network at check time
+# beyond the download; the check itself reads only the files named.
+inputs:
+  paths:
+    description: Files or folders to check, separated by spaces.
+    default: "."
+  rules:
+    description: Only these rule ids, comma-separated (for example C1,C8). Empty checks every rule.
+    default: ""
+  config:
+    description: Path to a guard.toml. Empty uses guard.toml in the working folder if there is one.
+    default: ""
+  version:
+    description: The Quarter Guard release to run, X.Y.Z.
+    default: "0.3.1"
+  upload-sarif:
+    description: Upload the findings to code scanning ("true" or "false").
+    default: "true"
+  fail-on-findings:
+    description: Fail the job when Guard finds something ("true" or "false").
+    default: "true"
+  token:
+    description: Token used to download the release and verify its attestation.
+    default: ${{ github.token }}
+outputs:
+  findings:
+    description: How many findings Guard reported.
+    value: ${{ steps.check.outputs.findings }}
+  sarif:
+    description: Path to the SARIF file.
+    value: ${{ steps.check.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Quarter Guard (checksum and attestation verified)
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        printf '%s\n' "$VERSION" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || { echo "version must be X.Y.Z: $VERSION" >&2; exit 2; }
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) target=x86_64-unknown-linux-gnu ;;
+          macOS-ARM64) target=aarch64-apple-darwin ;;
+          macOS-X64) target=x86_64-apple-darwin ;;
+          *) echo "Quarter Guard has no build for $RUNNER_OS $RUNNER_ARCH" >&2; exit 2 ;;
+        esac
+        dir="$RUNNER_TEMP/quarter-guard-$VERSION"
+        mkdir -p "$dir"
+        cd "$dir"
+        asset="quarter-guard-v$VERSION-$target.tar.gz"
+        gh release download "v$VERSION" -R quarterso/guard -p "$asset" -p SHA256SUMS --clobber
+        want=$(awk -v f="$asset" '$2 == f {print $1}' SHA256SUMS)
+        got=$({ sha256sum "$asset" 2>/dev/null || shasum -a 256 "$asset"; } | cut -d' ' -f1)
+        if [ -z "$want" ] || [ "$want" != "$got" ]; then echo "SHA-256 of $asset does not match SHA256SUMS" >&2; exit 2; fi
+        gh attestation verify "$asset" --repo quarterso/guard --signer-workflow quarterso/guard/.github/workflows/release.yml
+        tar -xzf "$asset"
+        bin=$(find "$dir" -type f -name quarter-guard | head -1)
+        test -x "$bin"
+        echo "QUARTER_GUARD=$bin" >> "$GITHUB_ENV"
+        "$bin" --version || true
+
+    - name: Check money code
+      id: check
+      shell: bash
+      env:
+        PATHS: ${{ inputs.paths }}
+        RULES: ${{ inputs.rules }}
+        CONFIG: ${{ inputs.config }}
+      run: |
+        # Actions runs bash with -e; guard exits 1 when it finds something, so -e is off here and the exit code is read.
+        set +e -uo pipefail
+        args=()
+        if [ -n "$RULES" ]; then args+=(--rules "$RULES"); fi
+        if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+        read -r -a paths <<< "$PATHS"
+        sarif="$RUNNER_TEMP/quarter-guard.sarif"
+        "$QUARTER_GUARD" check --format sarif ${args[@]+"${args[@]}"} "${paths[@]}" > "$sarif"
+        code=$?
+        if [ "$code" -ge 2 ]; then echo "quarter-guard could not run (exit $code)" >&2; exit "$code"; fi
+        n=$(python3 -c 'import json, sys; print(sum(len(r.get("results", [])) for r in json.load(open(sys.argv[1]))["runs"]))' "$sarif")
+        echo "findings=$n" >> "$GITHUB_OUTPUT"
+        echo "sarif=$sarif" >> "$GITHUB_OUTPUT"
+        {
+          echo "### Quarter Guard: $n finding(s)"
+          echo
+          echo '```'
+          "$QUARTER_GUARD" check ${args[@]+"${args[@]}"} "${paths[@]}"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+        "$QUARTER_GUARD" check ${args[@]+"${args[@]}"} "${paths[@]}"
+        exit 0
+
+    - name: Upload the findings to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: ${{ steps.check.outputs.sarif }}
+        category: quarter-guard
+
+    - name: Fail on findings
+      if: inputs.fail-on-findings == 'true' && steps.check.outputs.findings != '0'
+      shell: bash
+      env:
+        FINDINGS: ${{ steps.check.outputs.findings }}
+      run: |
+        echo "Quarter Guard found $FINDINGS money mistake(s). See the list above, or the code scanning alerts." >&2
+        exit 1

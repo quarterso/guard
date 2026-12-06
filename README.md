@@ -89,6 +89,43 @@ Output is deterministic: the same files give byte-identical output in every form
 - The rules key off **names** (an `amount`/`fee`/`total` field, a `verify_signature` call). Code that hides money behind generic names (`x`, `data`) is not seen. The tricky-but-correct `good_*` fixtures under `fixtures/guard/` pin what must **not** fire; the `bad_*` fixtures pin what must. The full expected set is `fixtures/guard/expected.json` (109 findings), checked by `crates/quarter-guard/tests/fixtures.rs`.
 - The four reviewer-found edge cases (C5 false negatives and false positives, byte-exact JSON `match`, and non-UTF-8 handling) are pinned by `crates/quarter-guard/tests/defects.rs`.
 
+## Run it on every pull request
+
+From release 0.3.2, add the action to a workflow. Findings show on the pull request as code scanning alerts, and the job fails while any
+remain:
+
+```yaml
+name: guard
+on: [pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarterso/guard@v0.3.2
+        with:
+          paths: src
+```
+
+It downloads the Quarter Guard release named by `version` (default the latest this action was tested with), checks its
+SHA-256 against the release's SHA256SUMS and its build attestation, then runs `quarter-guard check --format sarif`.
+Inputs: `paths` (default `.`), `rules` (for example `C1,C8`), `config` (a guard.toml), `version`, `upload-sarif`
+(default `true`), `fail-on-findings` (default `true`). Outputs: `findings` (a count) and `sarif` (the file). Runs on
+Linux x64 and macOS runners. Pin the action to a commit SHA if your policy asks for it.
+
+Or before each commit, with [pre-commit](https://pre-commit.com) and quarter-guard on your PATH:
+
+```yaml
+repos:
+  - repo: https://github.com/quarterso/guard
+    rev: v0.3.2
+    hooks:
+      - id: quarter-guard
+```
+
 ## Use it with the rest of Quarter
 
 - **`quarter guard check ...`**: the Quarter hub command hands `guard` to this binary, so it runs the same from the hub or standalone.
@@ -106,6 +143,5 @@ sha256sum -c SHA256SUMS
 ## Not done yet
 
 - A **non-UTF-8 source file** is listed on stderr only (`not scanned: not UTF-8 <path>`), not yet in the JSON or SARIF output. SARIF `toolExecutionNotifications` for unscanned files will come later.
-- The **GitHub Action and pre-commit hook** (so guard runs where code is reviewed) are the next step, not shipped here.
 
 Part of the [Quarter](https://github.com/quarterso/quarter) family of open money tools.

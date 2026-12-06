@@ -4,6 +4,12 @@ Changes to Quarter Guard are listed here. Versions follow semantic versioning. W
 
 ## Unreleased
 
+- **A GitHub Action and a pre-commit hook.** `action.yml` installs a Quarter Guard release (checksum against SHA256SUMS
+  and build attestation verified), runs `check --format sarif`, uploads the findings to code scanning so they show on
+  the pull request, and fails the job while any remain (`fail-on-findings`). `.pre-commit-hooks.yaml` runs
+  `quarter-guard check` on staged Python, JavaScript and TypeScript files. CI runs the action from each commit on the
+  examples and checks both outcomes.
+
 ## 0.3.1 (2026-12-04)
 
 - **Three more money rules, C8 to C10, for Python, JavaScript and TypeScript**, spec-first (`docs/guard-rules-c8-c10.md`) with fixtures placed by hand: a money move (refund, payout, transfer, payment) created with no idempotency key (C8), a currency conversion held in a float or with no as-of date for its rate (C9), and an amount divided across a count with the remainder dropped (C10). Each finding carries its one-line fix and a source URL. 58 new fixture files and 27 new hand-placed findings in `fixtures/guard/expected.json` (now 109); `--rules` accepts `C8` to `C10`; the suppression parser now reads two-digit rule ids (`C10`). False-positive limits for each rule are written in the spec.
