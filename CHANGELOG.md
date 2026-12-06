@@ -4,6 +4,8 @@ Changes to Quarter Guard are listed here. Versions follow semantic versioning. W
 
 ## Unreleased
 
+## 0.3.2 (2026-12-05)
+
 - **A GitHub Action and a pre-commit hook.** `action.yml` installs a Quarter Guard release (checksum against SHA256SUMS
   and build attestation verified), runs `check --format sarif`, uploads the findings to code scanning so they show on
   the pull request, and fails the job while any remain (`fail-on-findings`). `.pre-commit-hooks.yaml` runs

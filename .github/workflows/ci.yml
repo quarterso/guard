@@ -104,6 +104,8 @@ jobs:
         uses: ./
         with:
           paths: examples/stripe-payout
+          # A published release; the action's default version names the release being made, published only after.
+          version: "0.3.1"
           upload-sarif: "false"
           fail-on-findings: "false"
       - name: it reported the planted mistakes as SARIF
@@ -119,6 +121,7 @@ jobs:
         continue-on-error: true
         with:
           paths: examples/stripe-payout
+          version: "0.3.1"
           upload-sarif: "false"
       - name: fail-on-findings fails the job
         env:
