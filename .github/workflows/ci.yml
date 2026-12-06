@@ -89,3 +89,38 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git . --no-banner --redact
+
+  action:
+    # The action in action.yml, run from this commit on the examples: it installs the pinned release (checksum and
+    # attestation verified), finds the planted mistakes, and fails the job when asked to.
+    name: the GitHub Action on the examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: report
+        uses: ./
+        with:
+          paths: examples/stripe-payout
+          upload-sarif: "false"
+          fail-on-findings: "false"
+      - name: it reported the planted mistakes as SARIF
+        env:
+          FINDINGS: ${{ steps.report.outputs.findings }}
+          SARIF: ${{ steps.report.outputs.sarif }}
+        run: |
+          set -eu
+          test "$FINDINGS" -ge 1
+          python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); assert d["runs"][0]["tool"]["driver"]["name"]; print("sarif ok")' "$SARIF"
+      - id: strict
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: examples/stripe-payout
+          upload-sarif: "false"
+      - name: fail-on-findings fails the job
+        env:
+          OUTCOME: ${{ steps.strict.outcome }}
+        run: test "$OUTCOME" = failure

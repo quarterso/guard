@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Quarter Guard as a pre-commit hook. It runs the quarter-guard on your PATH
+# (brew install quarterso/tap/quarter-guard) on the staged Python, JavaScript and TypeScript files.
+- id: quarter-guard
+  name: Quarter Guard (money code)
+  description: Check money code for integration mistakes before it is committed.
+  entry: quarter-guard check
+  language: system
+  types_or: [python, javascript, jsx, ts, tsx]
