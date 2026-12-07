@@ -4,6 +4,8 @@ Changes to Quarter Guard are listed here. Versions follow semantic versioning. W
 
 ## Unreleased
 
+## 0.3.3 (2026-12-07)
+
 - **C1 finds money turned into a float inside an expression.** `float(order.total) * 0.08` (Python) and
   `parseFloat(order.total) * 0.08` (JavaScript, TypeScript) are now C1: the call is reported when its one argument
   names money (`amount`, `order.total`, `row["price"]`), wherever the result goes. Before, C1 fired only when the float
