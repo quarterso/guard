@@ -4,6 +4,13 @@ Changes to Quarter Guard are listed here. Versions follow semantic versioning. W
 
 ## Unreleased
 
+- **C1 finds money turned into a float inside an expression.** `float(order.total) * 0.08` (Python) and
+  `parseFloat(order.total) * 0.08` (JavaScript, TypeScript) are now C1: the call is reported when its one argument
+  names money (`amount`, `order.total`, `row["price"]`), wherever the result goes. Before, C1 fired only when the float
+  was assigned straight to a money-named variable, so `float(amount) * 1.08` passed. A call already reported by that
+  rule is not reported twice, and a float inside a C3 (money times 100) stays C3 only. `float(count)` and other
+  names that are not money stay quiet.
+
 ## 0.3.2 (2026-12-05)
 
 - **A GitHub Action and a pre-commit hook.** `action.yml` installs a Quarter Guard release (checksum against SHA256SUMS
