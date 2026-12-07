@@ -56,6 +56,12 @@
       "column": 30
     },
     {
+      "rule": "C1",
+      "path": "javascript/C1/bad_4.js",
+      "line": 2,
+      "column": 10
+    },
+    {
       "rule": "C10",
       "path": "javascript/C10/bad_1.js",
       "line": 2,
@@ -278,6 +284,12 @@
       "column": 20
     },
     {
+      "rule": "C1",
+      "path": "python/C1/bad_5.py",
+      "line": 2,
+      "column": 12
+    },
+    {
       "rule": "C10",
       "path": "python/C10/bad_1.py",
       "line": 2,
@@ -492,6 +504,12 @@
       "path": "typescript/C1/bad_3.ts",
       "line": 7,
       "column": 20
+    },
+    {
+      "rule": "C1",
+      "path": "typescript/C1/bad_4.ts",
+      "line": 2,
+      "column": 10
     },
     {
       "rule": "C10",

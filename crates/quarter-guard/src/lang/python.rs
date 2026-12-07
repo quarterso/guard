@@ -43,6 +43,7 @@ pub fn detect(ctx: &mut Ctx, root: Node) {
     rules_c6_c7(ctx, &functions, root);
     for c in &calls {
         rule_c8(ctx, *c);
+        rule_c1_float_of_an_amount(ctx, *c);
     }
     for b in &binops {
         rule_c9(ctx, *b, root);
@@ -209,6 +210,76 @@ fn value_rules(ctx: &mut Ctx, value_pos: Node) {
     {
         ctx.push(Rule::C1, v);
     }
+}
+
+/// C1 also when an amount is turned into a float inside an expression: `float(amount)`, `float(order.total)`,
+/// `float(row["price"])`. The argument names the money; where the result goes does not matter. A call already
+/// reported by the assignment rule is not reported twice.
+fn rule_c1_float_of_an_amount(ctx: &mut Ctx, call: Node) {
+    let Some(f) = field(call, "function") else {
+        return;
+    };
+    if f.kind() != "identifier" || text(ctx, f) != "float" {
+        return;
+    }
+    let Some(args) = field(call, "arguments") else {
+        return;
+    };
+    let items = named(args);
+    if items.len() != 1 {
+        return;
+    }
+    let arg = items[0];
+    let name = match arg.kind() {
+        "identifier" => Some(text(ctx, arg).to_string()),
+        "attribute" => field(arg, "attribute").map(|a| text(ctx, a).to_string()),
+        "subscript" => field(arg, "subscript")
+            .filter(|s| s.kind() == "string")
+            .map(|s| {
+                text(ctx, s)
+                    .trim_matches(|c| c == '"' || c == '\'')
+                    .to_string()
+            }),
+        _ => None,
+    };
+    if !name.is_some_and(|n| names::is_amount_name(&n, ctx.extra)) {
+        return;
+    }
+    if already_reported(ctx, call) {
+        return;
+    }
+    ctx.push(Rule::C1, call);
+}
+
+/// True when this call is already a C1, or sits inside a C3 (C3 wins over C1 on the same value).
+fn already_reported(ctx: &Ctx, call: Node) -> bool {
+    let at = |n: Node| {
+        (
+            n.start_position().row + 1,
+            ctx.src.char_column(n.start_byte()),
+        )
+    };
+    let here = at(call);
+    if ctx
+        .findings
+        .iter()
+        .any(|x| x.rule == Rule::C1 && (x.line, x.column) == here)
+    {
+        return true;
+    }
+    let mut up = call.parent();
+    while let Some(n) = up {
+        let there = at(n);
+        if ctx
+            .findings
+            .iter()
+            .any(|x| x.rule == Rule::C3 && (x.line, x.column) == there)
+        {
+            return true;
+        }
+        up = n.parent();
+    }
+    false
 }
 
 fn rule_c2(ctx: &mut Ctx, call: Node) {
