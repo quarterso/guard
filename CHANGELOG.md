@@ -4,6 +4,9 @@ Changes to Quarter Guard are listed here. Versions follow semantic versioning. W
 
 ## Unreleased
 
+- Cargo.lock: serde, serde_core and serde_derive move from 1.0.229, which was yanked, to 1.0.230. No code
+  change; cargo-deny refused the yanked versions.
+
 - **serde_json 1.0.157, for RUSTSEC-2026-0649.** Deserializing a `RawValue` from a `Map` skipped JSON validation. Quarter Guard never builds a `RawValue`, so no output changes; the dependency check fails on the advisory, so the lock moves.
 
 ## 0.3.3 (2026-12-07)
